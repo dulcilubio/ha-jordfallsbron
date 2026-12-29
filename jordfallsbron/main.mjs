@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import {randomUUID} from 'node:crypto'
 import sharp from 'sharp'
 import * as tf from '@tensorflow/tfjs'
-import {camera, classify, snapshot, payload} from './logic.mjs'
+import {camera, classify, snapshot, payload, resolved} from './logic.mjs'
 import {discovery} from './discovery.mjs'
 import {line} from './display.mjs'
 const opt=JSON.parse(fs.readFileSync('/data/options.json','utf8'))
@@ -15,7 +15,7 @@ const id=fs.readFileSync(idFile,'utf8').trim()
 // Public browser anon key, used only for opt-in reports.
 const key=opt.anon_key?.trim() || (opt.report?'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54aXB3ZHVibmpvZ2NsYWVxbWdxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc2MTQyODMsImV4cCI6MjA4MzE5MDI4M30.n9n5rihqfJE-OtPK3F2gTM3_o5N8wYcddp-0F6gLD1U':'')
 if(key && !key.startsWith('sb_publishable_') && JSON.parse(Buffer.from(key.split('.')[1]||'', 'base64url')).role!=='anon')throw Error('Använd bara en publik anon-nyckel')
-let row={status:'unknown',reason:'Startar'}, model, last, sent
+let row={status:'unknown',reason:'Startar'}, model, last, sent, confirmed
 const publish=discovery(id,()=>row)
 http.createServer((req,res)=>{
   if(req.url!=='/status'||req.method!=='GET')return res.writeHead(404).end()
@@ -56,6 +56,8 @@ async function tick(){
   }
   row={...last,reused,checked_at:new Date().toISOString(),report:opt.report?'avstår':'avstängd'}
   const body=payload(row,c,id,opt.report)
+  if(row.status!=='unknown')confirmed=last
+  row=resolved(row,confirmed)
   if(body){
     if(sent===c.PhotoTime)row.report='redan behandlad'
     else if(!key)row.report='publik nyckel saknas'

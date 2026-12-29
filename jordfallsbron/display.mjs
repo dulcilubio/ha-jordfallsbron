@@ -14,10 +14,11 @@ export function display(raw,now=Date.now()){
 export function line(raw){
   const v=display(raw)
   return [time(Date.now()),v.lage,v.poang!=null?v.poang+' %':null,v.bild?'bild '+time(v.bild):null,
+    raw.held?'senaste bild '+time(raw.latest_photo_time)+' ('+Math.round(raw.latest_confidence*1000)/10+' %)':null,
     raw.reused?'samma bild':v.tid!=null?'analys '+v.tid+' ms':null,v.orsak,'rapport '+v.rapport].filter(Boolean).join(' · ')
 }
 export function configs(uid){
-  const device={identifiers:[uid],name:'Jordfallsbron',manufacturer:'dulcilubio',model:'Broanalys',sw_version:'0.2.0'}
+  const device={identifiers:[uid],name:'Jordfallsbron',manufacturer:'dulcilubio',model:'Broanalys',sw_version:'0.3.0'}
   return Object.entries({
     lage:{name:'Broläge',icon:'mdi:bridge'},
     poang:{name:'Modellpoäng',unit_of_measurement:'%',icon:'mdi:percent'},

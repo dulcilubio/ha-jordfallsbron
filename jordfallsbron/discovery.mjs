@@ -1,3 +1,4 @@
+import {MAX_AGE_MS} from './logic.mjs'
 import mqtt from 'mqtt'
 import {configs,display} from './display.mjs'
 export function discovery(id,read){
@@ -6,7 +7,7 @@ export function discovery(id,read){
   let client, expiry, failed=false
   function send(){
     clearTimeout(expiry)
-    const remaining=Date.parse(read().photo_time)+180000-Date.now()
+    const remaining=Date.parse(read().photo_time)+MAX_AGE_MS-Date.now()
     if(remaining>0)expiry=setTimeout(send,remaining+10)
     if(client?.connected)client.publish(uid+'/state',JSON.stringify(display(read())))
   }

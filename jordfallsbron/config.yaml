@@ -1,7 +1,7 @@
 name: Jordfallsbron
 slug: jordfallsbron
 description: Lokal bildanalys för Jordfallsbron med valfri rapportering
-version: "0.2.0"
+version: "0.3.0"
 arch: [amd64, aarch64]
 startup: application
 boot: auto
