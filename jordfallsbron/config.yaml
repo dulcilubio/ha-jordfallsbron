@@ -1,0 +1,14 @@
+name: Jordfallsbron
+slug: jordfallsbron
+description: Lokal bildanalys för Jordfallsbron med valfri rapportering
+version: "0.1.0"
+arch: [amd64, aarch64]
+startup: application
+boot: auto
+init: false
+options:
+  report: false
+  anon_key: ""
+schema:
+  report: bool
+  anon_key: password?
