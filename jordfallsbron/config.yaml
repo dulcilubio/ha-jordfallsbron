@@ -1,11 +1,12 @@
 name: Jordfallsbron
 slug: jordfallsbron
 description: Lokal bildanalys för Jordfallsbron med valfri rapportering
-version: "0.1.0"
+version: "0.2.0"
 arch: [amd64, aarch64]
 startup: application
 boot: auto
 init: false
+services: ["mqtt:want"]
 options:
   report: false
   anon_key: ""

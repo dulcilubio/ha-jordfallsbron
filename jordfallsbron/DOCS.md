@@ -1,13 +1,21 @@
-# Jordfallsbron 0.1.0 – lokal beta
+# Jordfallsbron 0.2.0
 
-För Home Assistant OS med Supervisor på amd64 eller aarch64. Appen körs separat från HA Core. Den kräver internet för kamera, bildproxy och modell. Den hämtar modellfiler från bron.lovable.app vid första analysen efter start. Den sparar ett slumpmässigt klient-ID i /data och lagrar inga foton. Den interna HTTP-porten 8099 ska inte öppnas mot internet.
+Home Assistant-app för lokal bildanalys på amd64 och aarch64. Appen läser kameran Jordfallsbron Öst västerut varje minut via projektets bildproxy. Modellen hämtas från bron.lovable.app vid första analysen efter start. Internet krävs. Ingen webbläsare behöver vara öppen.
 
-1. Öppna Inställningar → Appar → Appbutik → ⋮ → Arkiv. Lägg till `https://github.com/dulcilubio/ha-jordfallsbron` och uppdatera listan.
-2. Installera Jordfallsbron, starta appen och låt report vara avstängd. Kontrollera loggen efter ett par minuter. Första bygget hämtar Node, TensorFlow.js och Sharp.
-3. Kopiera värdnamnet från appens informationsflik. Ersätt `byt-till-appens-vardnamn` i [sensor.yaml](https://github.com/dulcilubio/ha-jordfallsbron/blob/main/sensor.yaml) med värdnamnet. Lägg in sensor.yaml i configuration.yaml. Har du redan rest: lägger du bara till listposten under den nyckeln. Kontrollera konfigurationen och ladda om REST-entiteter eller starta om HA. Kontrollera sensor.jordfallsbron_lokal under Utvecklarverktyg → Tillstånd. Vid DNS-fel kontrollera värdnamnet i appens information. 
-4. Jämför loggens photo_time, status och confidence med kamerabilden under både dag och natt samt vid en öppning. Prova med alla dashboards stängda. Bildbehandlingen med Sharp kan ge något andra poäng än webbläsaren. Basera inga säkerhetskritiska beslut på sensorn.
-5. För att bidra till webbsidan, ange projektets publika Supabase anon-nyckel från webbprojektets VITE_SUPABASE_PUBLISHABLE_KEY (aldrig service_role eller en hemlig nyckel), slå på report, spara och starta om appen. Vid HTTP 401 kontrollera att gatewayen stöder nyckeltypen. Vid behov använd projektets publika anon-JWT. Kontrollera report i sensorn och att bridge_status.last_photo_time går framåt. Endast en installation behöver rapportera. Stäng av report och starta om för att återgå till lokal drift.
+## Installera eller uppdatera
 
-Appen frågar Trafikverket via projektets befintliga funktion varje minut och analyserar nya bilder från Jordfallsbron Öst västerut. Vid fel, N/A, en poäng under 0,60 eller bildålder minst 180 sekunder blir läget Okänd. HA läser resultatet var 15:e sekund. Vid rapportering skickas bildens URL, bildtid, röst, poäng och slumpmässigt klient-ID till bridge-vote. En godkänd röst kan direkt ändra publik status och historik. Servern skiljer i dag inte HA från andra röster och kontrollerar dubbletter men saknar fullständigt skydd mot försenade röster från andra klienter. Befintlig webbanalys fortsätter.
+1. Lägg till https://github.com/dulcilubio/ha-jordfallsbron i Inställningar → Appar → Installera app → ⋮ → Arkiv. Har du 0.1.0 räcker det att söka efter uppdateringar.
+2. Installera eller uppdatera Jordfallsbron och starta den. Låt report vara avstängd och anon_key tom. En eventuell gammal nyckel har företräde.
+3. Läs loggen efter ett par minuter. Analystiden gäller bildbehandling och modellkörning, utan nätverk och modellhämtning. Samma bild analyseras bara en gång.
+4. Med en MQTT-tjänst via Supervisor (exempelvis Mosquitto broker), MQTT-integrationen och standardprefixet homeassistant visas enheten Jordfallsbron med Broläge, Modellpoäng, Analystid, Bildtid och Rapportering. Vid omstart kan första värdet dröja en minut.
+5. Utan MQTT fungerar analys och rapportering ändå. För REST kan du lägga in [sensor.yaml](https://github.com/dulcilubio/ha-jordfallsbron/blob/main/sensor.yaml) i configuration.yaml. Byt ut byt-till-appens-vardnamn mot appens värdnamn från informationsfliken. Slå ihop med eventuell befintlig rest-lista och ladda om REST. En tidigare REST-sensor kan ligga kvar. Exponera inte port 8099 externt.
 
-Felsökning: om report saknas, läs reason. Om modellen inte kan läsas, kontrollera att /model/model.json, metadata.json och viktfilerna finns kvar på den publicerade webbplatsen. Kör node --test jordfallsbron/test.mjs för lokala logiktester. För avinstallation ta bort REST-posten, ladda om och avinstallera appen.
+## Frivillig rapportering
+
+Jämför först med kameran, även i mörker och vid broöppning. Modellpoängen är ingen garanti. Använd aldrig sensorn för säkerhetskritiska beslut.
+
+Aktivera report, spara och starta om för att skicka bildtid, bild-URL, bedömning, modellpoäng och ett slumpmässigt installations-ID till projektets bridge-vote. En godkänd röst kan direkt ändra publik status och historik. Webbplatsens publika anon-nyckel ingår. Ange aldrig en hemlig nyckel. Stäng av report och starta om för att sluta rapportera.
+
+Skickad betyder att servern tillämpade rösten. Redan behandlad betyder att samma bild redan hanterats. Modellen avstår vid N/A, poäng under 60 %, fel eller bilder som är minst tre minuter gamla. Vid fel kontrollera loggen. Ingen bild sparas på disk.
+
+Kör lokala tester med node --test jordfallsbron/test.mjs.

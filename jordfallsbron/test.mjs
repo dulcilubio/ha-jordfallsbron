@@ -16,3 +16,10 @@ test('tre minuter',()=>assert.equal(snapshot(row,t+180000).status,'unknown'))
 test('lokal',()=>assert.equal(payload(row,c,'test',false,t),null))
 test('för gammal',()=>assert.equal(payload(row,c,'test',true,t+180000),null))
 test('röst',()=>assert.equal(payload(row,c,'test',true,t).vote,'closed'))
+
+import {configs,display} from './display.mjs'
+test('fem unika sensorer',()=>assert.equal(new Set(configs('test').map(x=>x[1].unique_id)).size,5))
+test('analystid',()=>assert.equal(display({...row,analysis_ms:151},t).tid,151))
+test('svenskt läge',()=>assert.equal(display(row,t).lage,'Nere'))
+test('gammal bild saknar poäng',()=>assert.equal(display(row,t+180000).poang,null))
+test('inga hemligheter i MQTT',()=>assert.equal(JSON.stringify(display({...row,anon_key:'private'},t)).includes('private'),false))
