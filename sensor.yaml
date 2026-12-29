@@ -1,0 +1,15 @@
+rest:
+  - resource: http://byt-till-appens-vardnamn:8099/status
+    scan_interval: 15
+    timeout: 5
+    sensor:
+      - name: Jordfallsbron lokal
+        unique_id: jordfallsbron_lokal_01
+        icon: mdi:bridge
+        value_template: "{{ {'closed':'Nere','open':'Uppe'}.get(value_json.status,'Okänd') }}"
+        json_attributes:
+          - photo_time
+          - confidence
+          - report
+          - reason
+          - checked_at
